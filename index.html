@@ -639,8 +639,8 @@ setInterval(()=>{
   }
 },4000);
 // 找座位：原页面、同名的断线座位、同名但已由电脑代打的座位、空位、其他电脑座位
-function findSeat(tok,name){
-  const tests=[s=>s&&!s.bot&&s.tok===tok,s=>s&&s.bot&&s.wasTok===tok,s=>s&&!s.bot&&!s.on&&s.name===name,s=>s&&s.bot&&s.was===name,s=>!s,s=>s&&s.bot&&!s.was,s=>s&&s.bot];
+function findSeat(tok,name,other){
+  const tests=other?[s=>!s,s=>s&&s.bot&&!s.was,s=>s&&s.bot]:[s=>s&&!s.bot&&s.tok===tok,s=>s&&s.bot&&s.wasTok===tok,s=>s&&!s.bot&&!s.on&&s.name===name,s=>s&&s.bot&&s.was===name];
   for(const t of tests){const i=N.seats.findIndex((s,i)=>i>0&&t(s));if(i>0)return i}
   return -1;
 }
@@ -693,10 +693,12 @@ function fromClient(c,d){
   if(d.t==='join'){
     const tok=String(d.tok||'').slice(0,60),name=String(d.name||'玩家').slice(0,12);
     if(tok===N.seats[0].tok)return;
-    const i=findSeat(tok,name);
+    let i=findSeat(tok,name);
+    const q=N.seats.find((s,k)=>k>0&&s&&!s.bot&&s.name===name);
+    // 同名的人还在线时先确认是不是刚关掉的旧页面；确认过仍在线，才当作另一个人安排别的座位
+    if(i<0&&(!q||d.tries>=2))i=findSeat(tok,name,true);
     if(i<0){
       // 同名座位看起来还连着，可能是刚关掉的页面，让对方稍后自动重试
-      const q=N.seats.find((s,k)=>k>0&&s.name===name);
       if(q){
         if(q.hb&&q.conn){const oc=q.conn;q.probe=true;if(oc.open)oc.send({t:'ping'});
           setTimeout(()=>{if(q.probe&&q.conn===oc){dropConn(oc);oc.close()}},2500)}
@@ -760,7 +762,7 @@ async function join(name,code,again){
   const timer=setTimeout(()=>{if(!N.conn||!N.conn.open)fail('连接超时。请确认房主的页面还开着；有些公司或学校网络会挡住直连，可以换手机热点试试。')},15000);
   p.on('open',()=>{
     const c=N.conn=p.connect(PREFIX+code,{reliable:true});
-    c.on('open',()=>{clearTimeout(timer);N.lost=false;N.msg='';c.send({t:'join',name,tok:token,hb:true})});
+    c.on('open',()=>{clearTimeout(timer);N.lost=false;N.msg='';c.send({t:'join',name,tok:token,hb:true,tries:busyTries})});
     c.on('data',d=>{if(d.t==='ping')c.send({t:'pong'});
       else if(d.t==='busy'){
         if(++busyTries>8){N.view=null;fail('房间已经满了，而且同名的玩家还在座位上。');return}
