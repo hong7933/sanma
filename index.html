@@ -615,14 +615,34 @@ function openHost(){
   p.on('open',()=>say('房间已开，把房间号发给朋友。'));
   p.on('connection',c=>{
     c.on('data',d=>fromClient(c,d));
-    c.on('close',()=>{const s=N.seats.find(s=>s&&s.conn===c);if(!s)return;
-      s.conn=null;s.on=false;s.ready=false;s.off=Date.now();if(!N.S)N.seats[N.seats.indexOf(s)]=null;sync();setTimeout(sync,15500)});
+    c.on('close',()=>dropConn(c));
   });
   p.on('disconnected',()=>{if(!p.destroyed)setTimeout(()=>{if(!p.destroyed&&p.disconnected)p.reconnect()},2000)});
   p.on('error',e=>{
     if(e.type==='unavailable-id'){say('正在恢复房间…');p.destroy();setTimeout(openHost,3000)}
     else if(e.type==='network'||e.type==='server-error')say('联机服务暂时断开，正在重连…');
   });
+}
+function dropConn(c){
+  const s=N.seats.find(s=>s&&s.conn===c);if(!s)return;
+  s.conn=null;s.on=false;s.ready=false;s.off=Date.now();if(!N.S)N.seats[N.seats.indexOf(s)]=null;
+  sync();setTimeout(sync,15500);
+}
+// 每 4 秒问一次对方还在不在，连续 4 次没回应就当断线（关掉页面时浏览器不一定会通知）
+setInterval(()=>{
+  if(N.role!=='host')return;
+  for(const s of N.seats.slice()){
+    const c=s&&s.conn;if(!c)continue;
+    if(!s.hb)continue; // 旧版页面不会回应，不能因此踢掉
+    if((s.miss=(s.miss||0)+1)>4){dropConn(c);c.close()}
+    else if(c.open)c.send({t:'ping'});
+  }
+},4000);
+// 找座位：原页面、同名的断线座位、同名但已由电脑代打的座位、空位、其他电脑座位
+function findSeat(tok,name){
+  const tests=[s=>s&&!s.bot&&s.tok===tok,s=>s&&s.bot&&s.wasTok===tok,s=>s&&!s.bot&&!s.on&&s.name===name,s=>s&&s.bot&&s.was===name,s=>!s,s=>s&&s.bot&&!s.was,s=>s&&s.bot];
+  for(const t of tests){const i=N.seats.findIndex((s,i)=>i>0&&t(s));if(i>0)return i}
+  return -1;
 }
 function resetReady(){
  for(const s of N.seats)if(s)s.ready=false;
@@ -650,16 +670,17 @@ function readyPanel(v){
  return `<div class="readyPanel"><strong role="status">${N.lost?'重新连接中…':'已准备 '+count+' / 3'}</strong>
  <ul>${v.players.map((q,i)=>`<li><span>${q?esc(q.name)+(i===v.me?'（你）':'')+(i===0?' · 房主':''):'等待好友加入'}</span><b class="${q?.ready?'yes':''}">${!q?'空位':q.bot?'电脑已准备':!q.on?'断线':q.ready?'✓ 已准备':'未准备'}</b></li>`).join('')}</ul>
  <button id="readyBtn" class="${mine.ready?'':'main'}" ${N.lost?'disabled':''}>${mine.ready?'取消准备':v.g?'准备下一局':'准备'}</button>
- ${v.me===0&&!v.g&&v.players.includes(null)?'<button id="fillBot">电脑补位</button>':''}
+ ${v.me===0&&v.players.some(q=>!q||!q.on)?'<button id="fillBot">电脑补位</button>':''}
  <div class="waitTip">${v.players.includes(null)?'座位到齐并全员准备后自动发牌':waiting.length?'等待 '+waiting.join('、')+' 准备':'准备发牌'}</div></div>`
 }
 function bindReady(v){
  $('#readyBtn').onclick=()=>vote(v);
  const fill=$('#fillBot');
  if(fill)fill.onclick=()=>{
-   const i=N.seats.indexOf(null);if(i<0||N.S)return;
-   N.seats[i]={name:i===1?'阿明（电脑）':'阿珠（电脑）',bot:true,on:true};
-   if(N.seats.every(s=>s&&(s.bot||s.ready)))readyAction(0,{value:true,round:0,version:v.version});
+   const i=N.seats.findIndex((s,i)=>i>0&&(!s||!s.on));if(i<0||(N.S&&N.S.phase!=='over'))return;
+   const q=N.seats[i];
+   N.seats[i]=q?{name:q.name+'（电脑）',bot:true,on:true,was:q.name,wasTok:q.tok}:{name:i===1?'阿明（电脑）':'阿珠（电脑）',bot:true,on:true};
+   if(N.seats.every(s=>s&&(s.bot||s.ready)))readyAction(0,{value:true,round:N.S?.round||0,version:N.readyVersion||0});
    else sync()
  }
 }
@@ -671,13 +692,22 @@ function fromClient(c,d){
   if(!d||typeof d!=='object')return;
   if(d.t==='join'){
     const tok=String(d.tok||'').slice(0,60),name=String(d.name||'玩家').slice(0,12);
-    let i=N.seats.findIndex(s=>s&&s.tok===tok&&!s.bot);
-    if(i===0)return;
-    if(i<0){i=N.seats.findIndex(s=>!s||s.bot);if(i<0){c.send({t:'full'});setTimeout(()=>c.close(),500);return}}
+    if(tok===N.seats[0].tok)return;
+    const i=findSeat(tok,name);
+    if(i<0){
+      // 同名座位看起来还连着，可能是刚关掉的页面，让对方稍后自动重试
+      const q=N.seats.find((s,k)=>k>0&&s.name===name);
+      if(q){
+        if(q.hb&&q.conn){const oc=q.conn;q.probe=true;if(oc.open)oc.send({t:'ping'});
+          setTimeout(()=>{if(q.probe&&q.conn===oc){dropConn(oc);oc.close()}},2500)}
+        c.send({t:'busy'});return;
+      }
+      c.send({t:'full'});setTimeout(()=>c.close(),500);return;
+    }
     const old=N.seats[i]&&N.seats[i].conn;
-    N.seats[i]={name,tok,on:true,conn:c};if(old&&old!==c)old.close();
+    N.seats[i]={name,tok,on:true,conn:c,hb:d.hb===true};if(old&&old!==c)old.close();
     sync();
-  }else if(d.t==='ready'){const i=N.seats.findIndex(s=>s&&s.conn===c);if(i>0)readyAction(i,d)}else if(d.t==='act'){const i=N.seats.findIndex(s=>s&&s.conn===c);if(i>0)play(i,d.x,d.step)}
+  }else if(d.t==='pong'){const s=N.seats.find(s=>s&&s.conn===c);if(s){s.miss=0;s.probe=false}}else if(d.t==='ready'){const i=N.seats.findIndex(s=>s&&s.conn===c);if(i>0)readyAction(i,d)}else if(d.t==='act'){const i=N.seats.findIndex(s=>s&&s.conn===c);if(i>0)play(i,d.x,d.step)}
 }
 function play(p,x,step){
   if(!N.S||!x)return;
@@ -703,7 +733,7 @@ function sync(){
     const st=S.step;claimT=setTimeout(()=>{if(N.S.step===st&&N.S.phase==='claim'){for(let p=0;p<3;p++)if(N.S.step===st&&MJ.options(N.S,p).length)MJ.act(N.S,p,{a:'pass'});sync()}},25000);
   }
   for(let i=1;i<3;i++){const s=N.seats[i];if(s&&s.conn&&s.conn.open)s.conn.send({t:'view',v:viewFor(i)})}
-  try{store.host=JSON.stringify({code:N.code,S,cfg:N.cfg,seats:N.seats.map(s=>s&&{name:s.name,tok:s.tok,bot:s.bot})})}catch{}
+  try{store.host=JSON.stringify({code:N.code,S,cfg:N.cfg,seats:N.seats.map(s=>s&&{name:s.name,tok:s.tok,bot:s.bot,was:s.was,wasTok:s.wasTok})})}catch{}
   N.view=viewFor(0);render();
   clearTimeout(botT);
   if(S&&S.phase!=='over')botT=setTimeout(()=>{
@@ -717,19 +747,26 @@ function start(){
   N.seats=N.seats.map(s=>s||{name:nm[b++],bot:true,on:true});
   N.S=MJ.newHand(null,N.cfg);sync();
 }
-async function join(name,code){
-  N.role='guest';N.code=code;N.name=name;store.guest=JSON.stringify({name,code});say('正在连接…');
+let busyTries=0;
+async function join(name,code,again){
+  if(!again)busyTries=0;
+  N.role='guest';N.code=code;N.name=name;store.guest=JSON.stringify({name,code});say(again?'正在回到你的座位，请稍等…':'正在连接…');
   try{await loadPeer()}catch{N.role=null;say('连不上联机服务，请检查网络后再试。');return}
-  if(N.peer)N.peer.destroy();
+  const old=N.peer;N.peer=null;if(old)old.destroy();
   const p=N.peer=new Peer();
   const fail=m=>{if(N.peer!==p)return;
     if(N.view){say('');N.lost=true;render();setTimeout(()=>{if(N.peer===p)join(name,code)},3000)}
-    else{N.peer=null;p.destroy();N.role=null;delete store.guest;say(m)}};
+    else{N.peer=null;p.destroy();N.role=null;delete store.guest;N.lost=false;N.msg=m;if($('#res').open)$('#res').close();if($('#nm'))say(m);else home()}};
   const timer=setTimeout(()=>{if(!N.conn||!N.conn.open)fail('连接超时。请确认房主的页面还开着；有些公司或学校网络会挡住直连，可以换手机热点试试。')},15000);
   p.on('open',()=>{
     const c=N.conn=p.connect(PREFIX+code,{reliable:true});
-    c.on('open',()=>{clearTimeout(timer);N.lost=false;N.msg='';c.send({t:'join',name,tok:token})});
-    c.on('data',d=>{if(d.t==='full'){N.view=null;fail('房间已经满了。')}else if(d.t==='view'){N.lost=false;N.view=d.v;render()}});
+    c.on('open',()=>{clearTimeout(timer);N.lost=false;N.msg='';c.send({t:'join',name,tok:token,hb:true})});
+    c.on('data',d=>{if(d.t==='ping')c.send({t:'pong'});
+      else if(d.t==='busy'){
+        if(++busyTries>8){N.view=null;fail('房间已经满了，而且同名的玩家还在座位上。');return}
+        say('正在回到你的座位，请稍等…');setTimeout(()=>{if(N.peer===p)join(name,code,true)},4000);
+      }
+      else if(d.t==='full'){N.view=null;fail('房间已经满了。如果你刚才在这一桌，请用原来的名字加入。')}else if(d.t==='view'){N.lost=false;N.view=d.v;render()}});
     c.on('close',()=>fail('房主已离开。'));
   });
   p.on('error',e=>{clearTimeout(timer);fail(e.type==='peer-unavailable'?'找不到这个房间，请核对房间号。':'连接失败，请再试一次。')});
@@ -1010,6 +1047,7 @@ function rules(){
   <button class="main">关闭</button>`;
   d.querySelector('button').onclick=()=>d.close();if(!d.open)d.showModal();
 }
+addEventListener('pagehide',()=>{if(N.role==='guest'&&N.conn)N.conn.close()});
 addEventListener('beforeunload',e=>{if(N.role==='host'&&N.S&&N.seats.some(s=>s&&s.conn))e.preventDefault()});
 // 刷新后自动回到原来的房间
 if(store.host)host(null,JSON.parse(store.host));
