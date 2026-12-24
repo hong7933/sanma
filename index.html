@@ -263,7 +263,10 @@ dialog{max-width:min(820px,96vw)}
 .plate .turnBadge:before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:currentColor;margin-right:5px;vertical-align:2px}
 .hand:not(.idle):after{content:"";position:absolute;bottom:10px;left:1%;right:1%;height:3px;border-radius:3px;background:linear-gradient(90deg,transparent,#ffdf80 15% 85%,transparent);box-shadow:0 2px 10px #ffe38377}
 @media(prefers-reduced-motion:no-preference){.turnBadge:before{animation:turnPulse 1.3s ease-in-out infinite}@keyframes turnPulse{50%{opacity:.28}}}
-@media(max-width:979px){.hub .turnLine{top:-10px;width:80px;font-size:12px;gap:2px;padding:4px 1px}.hub strong{font-size:21px;margin-top:10px}.plate .turnBadge{font-size:10px;padding:0 6px;line-height:16px;top:-12px;right:2px}.plate .turnBadge:before{width:5px;height:5px;vertical-align:1px;margin-right:3px}.hand:not(.idle):after{bottom:6px;height:2px}.mrow:has(.on){margin-top:10px}}.readyPanel{padding:14px;border-radius:14px;background:#031f1e;color:#fff7dc;margin:8px 0 16px}.readyPanel strong{color:#ffda83;font-size:19px}.readyPanel ul{list-style:none;margin:6px 0 15px;padding:0}.readyPanel li{display:flex;justify-content:space-between;align-items:center;gap:10px;border-bottom:1px solid #ffffff26;padding:8px 0;font-size:14px}.readyPanel li span{overflow-wrap:anywhere}.readyPanel b{color:#ffd095;white-space:nowrap}.readyPanel b.yes{color:#82f4c0}.readyPanel button{padding:9px 13px;margin:0 7px 5px 0}.waitTip{font-size:13px;color:#c2dcd1;margin-top:7px;overflow-wrap:anywhere}#res #leaveMatch{background:#f2e8d3;color:#743317}#roundReady{min-width:min(320px,80vw)}</style>
+@media(max-width:979px){.hub .turnLine{top:-10px;width:80px;font-size:12px;gap:2px;padding:4px 1px}.hub strong{font-size:21px;margin-top:10px}.plate .turnBadge{font-size:10px;padding:0 6px;line-height:16px;top:-12px;right:2px}.plate .turnBadge:before{width:5px;height:5px;vertical-align:1px;margin-right:3px}.hand:not(.idle):after{bottom:6px;height:2px}.mrow:has(.on){margin-top:10px}}.readyPanel{padding:14px;border-radius:14px;background:#031f1e;color:#fff7dc;margin:8px 0 16px}.readyPanel strong{color:#ffda83;font-size:19px}.readyPanel ul{list-style:none;margin:6px 0 15px;padding:0}.readyPanel li{display:flex;justify-content:space-between;align-items:center;gap:10px;border-bottom:1px solid #ffffff26;padding:8px 0;font-size:14px}.readyPanel li span{overflow-wrap:anywhere}.readyPanel b{color:#ffd095;white-space:nowrap}.readyPanel b.yes{color:#82f4c0}.readyPanel button{padding:9px 13px;margin:0 7px 5px 0}.waitTip{font-size:13px;color:#c2dcd1;margin-top:7px;overflow-wrap:anywhere}#res #leaveMatch{background:#f2e8d3;color:#743317}#roundReady{min-width:min(320px,80vw)}.mrow .flowerScore{pointer-events:auto;display:inline-flex;align-items:center;flex:none;align-self:center;gap:5px;margin-left:8px;border-radius:12px;padding:6px 12px;background:#08382f;color:#ffe5a4;border:1px solid #d7ae60;box-shadow:0 2px 6px #00251e66;font-size:18px;font-weight:bold;white-space:nowrap}
+.flowerScore span{font-size:15px;color:#ffe8b3}
+.flowerScore strong{font:800 clamp(26px,2vw,38px)/1.15 Georgia;color:#ffcf5b}
+@media(max-width:979px){.mrow .flowerScore{font-size:13px;margin-left:1px;padding:3px 6px;gap:3px;border-radius:8px}.flowerScore span{font-size:11px}.flowerScore strong{font-size:21px}}</style>
 </head>
 <body>
 <input type="file" hidden id="track" accept="audio/*"><input type="file" hidden id="effect" accept="audio/*"><div hidden id="audioNote" role="status"></div><dialog id="sounds"><h2>声音设置</h2><button id="testVoice">试听中文报牌</button> <button id="tryWin">试听胡牌</button><p>选择本机的音频，当前页面内有效。</p><button id="pickMusic">选择背景音乐</button> <button id="pickEffect">选择出牌音效</button><label>音乐音量<input type="range" min="0" max="100" value="23" id="volume"></label><form method="dialog"><button>完成</button></form></dialog><div id="app"></div>
@@ -547,7 +550,7 @@ const MJ=(()=>{
     }
     return best;
   }
-  return{evaluate,need,newHand,act,options,next,bot,seat,wall};
+  return{flowerFan,evaluate,need,newHand,act,options,next,bot,seat,wall};
 })();
 
 /* ===== 画牌 ===== */
@@ -982,6 +985,12 @@ function openingDeal(v){
  mine.inert=true;
  setTimeout(()=>{mine.inert=false},645);
 }
+function flowerBadge(g,me){
+ const list=MJ.flowerFan(g.flowers[me],MJ.seat(g,me));
+ const sum=list.reduce((n,item)=>n+item[1],0);
+ const detail=list.map(([label,n])=>label+' '+n+'番').join('、')||(g.flowers[me].length?'当前花牌不计番':'暂无花牌，无花奖励在胡牌时结算');
+ return `<button type="button" class="flowerScore" title="${esc(detail)}" aria-label="花牌 ${sum} 番，查看明细"><span>花牌</span><strong>${sum}</strong>番</button>`
+}
 function table(v){
   const g=v.g,me=v.me,R=(me+1)%3,L=(me+2)%3;
   if(seenStep!==g.step){seenStep=g.step;N.sel=null}
@@ -1002,7 +1011,7 @@ function table(v){
   $('#app').innerHTML=`<div class="table">${ornament}<header class="bar"><span>房间 <b>${esc(v.code)}</b></span><span>第 <b>${g.round}</b> 局</span><span class="minFan"><b>${v.cfg.min}</b> 番起胡</span><span class="sp"></span>
    <button class="plain" id="music">选音乐</button><button class="plain" id="mu">报牌开</button><button class="plain" id="audioSetup">声音设置</button><button class="plain" id="rl">规则</button><button class="plain" id="lv">离开</button></header>
    ${opp(v,L)}<div class="mid">${river(v,L)}<div class="hub">${turnLine(v)}<strong>${g.wall}</strong>剩余牌<div class="call">${g.ev?esc(v.players[g.ev.p].name.replace('（电脑）','').slice(0,5))+' '+g.ev.text:''}</div></div>${river(v,R)}${river(v,me,true)}</div>${opp(v,R)}
-   <section class="mine"><div class="mrow">${plate(v,me)}<div class="tiles">${g.melds[me].map(m=>meld(m,'m')).join('')}</div><div class="tiles myFlowers">${g.flowers[me].map(t=>tile(t,'s')).join('')}</div></div>
+   <section class="mine"><div class="mrow">${plate(v,me)}<div class="tiles">${g.melds[me].map(m=>meld(m,'m')).join('')}</div><div class="tiles myFlowers">${g.flowers[me].map(t=>tile(t,'s')).join('')}${flowerBadge(g,me)}</div></div>
    <div class="acts">${acts.map((o,i)=>`<button data-o="${i}" class="${o.a==='hu'?'hu':o.a==='pass'?'':'main'}">${lab[o.a]}${o.a==='pass'?'<span id="cd"></span>':''}${o.fan?` ${o.fan} 番`:''}${(o.use||(o.k!==undefined?[o.k]:[])).map(t=>tile(t,'xs')).join('')}</button>`).join('')}
    ${hint?`<span class="hint">${hint}</span>`:''}</div>
    <div class="hand ${canD?'':'idle'}">${hand.map((t,i)=>tile(t,(N.sel===i?'sel ':'')+(i===drew?'new':''),`data-i="${i}"`,'button')).join('')}</div></section></div>`;
@@ -1010,7 +1019,7 @@ function table(v){
   if(canD)document.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{const i=+b.dataset.i,k=hand[i];
     if(!g.opts.some(o=>o.a==='discard'&&o.k===k))return;
     if(N.sel===i)send({a:'discard',k});else{N.sel=i;table(v)}});
-  openingDeal(v);soundControls();$('#rl').onclick=rules;$('#lv').onclick=leave;
+  $('.flowerScore').onclick=e=>statusNote(e.currentTarget.title);openingDeal(v);soundControls();$('#rl').onclick=rules;$('#lv').onclick=leave;
   document.querySelectorAll(".river").forEach(r=>r.scrollTop=r.scrollHeight);
   document.querySelector(".hub").append(document.querySelector(".lotus"));tick();
   document.title=(canD||acts.length)?'轮到你了 · 三人麻将':'三人麻将';
