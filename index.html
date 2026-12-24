@@ -228,10 +228,45 @@ dialog{max-width:min(820px,96vw)}
 .hub strong{text-shadow:none}
 .plate{box-shadow:none;background:#083832}.plate.on{box-shadow:0 0 0 1px #ffda76}
 .acts button,.wind{box-shadow:0 2px #926834}.acts button.main,.wind{background:#ffda8c}
-@media(max-width:979px){.hand{padding:9px 3px 14px;gap:1px}.hand .tile{--w:min(5.96vw,47px)}.river{gap:4px 2px}.opp .tile.back:after{display:none}}</style>
+@media(max-width:979px){.hand{padding:9px 3px 14px;gap:1px}.hand .tile{--w:min(5.96vw,47px)}.river{gap:4px 2px}.opp .tile.back:after{display:none}}.bar .minFan{display:inline-flex;align-items:center;gap:5px;font-size:18px;color:#ffe09c;font-weight:700}
+.bar .minFan b{font:800 30px/1 Georgia;color:#ffcf60}
+.hint .fanItem{display:inline-flex;gap:5px;align-items:center;font-weight:700;white-space:nowrap}
+.fanItem b{font-size:21px;color:#ffdb79}.fanItem small{font-size:13px;color:#ffd1af}
+.acts button.hu{font-size:22px}
+#res .totalFan{font-size:36px;color:#b22e19}#res td:last-child{font-size:19px;font-weight:bold}
+#mn{font-size:22px;font-weight:bold;color:var(--gold)}label[for=mn]{font-size:18px}
+#sounds{width:min(410px,94vw)}#sounds button{margin:5px 0;padding:9px;background:#10594c;color:white}
+#sounds label{color:#143931}#sounds input{padding:0}#sounds form{text-align:right}
+#audioNote{position:fixed;bottom:22%;left:50%;transform:translateX(-50%);z-index:20;background:#142825;color:white;border:1px solid #ebd39a;padding:10px;border-radius:10px;pointer-events:none}
+@media(max-width:1100px){.bar{gap:7px}.bar button{padding:4px}.bar:before{display:none}}
+@media(max-width:660px){.bar{height:65px;display:grid;grid-template-columns:repeat(5,auto);gap:0;padding:0 5px;text-align:center}.bar span:first-child{grid-column:span 2}.bar .minFan{grid-column:span 2;justify-content:center;font-size:15px}.bar .minFan b{font-size:23px}.bar .sp{display:none}.bar button{font-size:12px;padding:2px}.table:before{top:71px}.inlay{top:77px}.table:after{top:74px}.fanItem b{font-size:17px}.fanItem small{font-size:11px}.acts button.hu{font-size:18px}#res .totalFan{font-size:29px}}@media(min-width:980px){
+.mrow .tiles.myFlowers{grid-column:2;grid-row:1/3;align-self:center;justify-content:flex-start;padding:3px 0 6px clamp(14px,2.6vw,52px);gap:7px 4px;min-width:0}
+.mrow .myFlowers .tile{--w:clamp(32px,3.1vw,54px)}
+.mrow .myFlowers:has(:nth-child(12)) .tile{--w:clamp(27px,2.45vw,43px)}
+.mine:has(.myFlowers:not(:empty)) .mrow{position:relative;bottom:auto}
+}
+@media(max-width:979px){
+.mrow .myFlowers{order:1;justify-content:flex-start;gap:5px 3px;flex:1;min-width:0;padding:3px 2px}
+.mrow .plate{order:0}.mrow .tiles:not(.myFlowers){order:2}
+.mrow .myFlowers .tile{--w:clamp(23px,7vw,34px)}
+}.hub:before,.plate.on:after{display:none}
+.hub .turnLine{position:absolute;top:1%;left:50%;transform:translateX(-50%);display:flex;align-items:center;justify-content:center;gap:5px;width:min(122%,13.6vw);padding:6px 5px;border-radius:30px;font:bold clamp(15px,1.25vw,22px)/1.25 "Microsoft YaHei",sans-serif;letter-spacing:0;white-space:nowrap;color:#143027;background:#94f1d5;border:1px solid #ecfff5;box-shadow:0 4px 12px #002d29aa}
+.turnLine .who{overflow:hidden;text-overflow:ellipsis;min-width:0}
+.turnLine .dir{font:bold 1.2em/1 Arial}
+.hub strong{margin-top:15%;font-size:clamp(34px,3.2vw,52px)}
+.hub .turnLine.self,.plate.on.self .turnBadge{background:#ffda72;color:#3f2304;border-color:#fff4b2}
+.hub .turnLine.react,.plate.on.react .turnBadge{background:#ff9655;color:#351703;border-color:#ffdeb5}
+.hub .turnLine.wait{background:#113d39;color:#fff4ce;border-color:#d5bb7d}
+.plate.on{border-color:#aaffdf;background:#105e4c;box-shadow:0 0 0 2px #87ffcf,0 0 20px #42ffc278}
+.plate.on.self,.plate.on.react{border-color:#ffe49d;background:#425331;box-shadow:0 0 0 2px #ffd575,0 0 22px #ffc14a88}
+.plate .turnBadge{position:absolute;right:6px;top:-16px;background:#94f1d5;border:1px solid #e6fff7;color:#09382b;font-size:14px;font-weight:800;line-height:24px;padding:0 12px;border-radius:14px;box-shadow:0 3px 8px #001e1b66}
+.plate .turnBadge:before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:currentColor;margin-right:5px;vertical-align:2px}
+.hand:not(.idle):after{content:"";position:absolute;bottom:10px;left:1%;right:1%;height:3px;border-radius:3px;background:linear-gradient(90deg,transparent,#ffdf80 15% 85%,transparent);box-shadow:0 2px 10px #ffe38377}
+@media(prefers-reduced-motion:no-preference){.turnBadge:before{animation:turnPulse 1.3s ease-in-out infinite}@keyframes turnPulse{50%{opacity:.28}}}
+@media(max-width:979px){.hub .turnLine{top:-10px;width:80px;font-size:12px;gap:2px;padding:4px 1px}.hub strong{font-size:21px;margin-top:10px}.plate .turnBadge{font-size:10px;padding:0 6px;line-height:16px;top:-12px;right:2px}.plate .turnBadge:before{width:5px;height:5px;vertical-align:1px;margin-right:3px}.hand:not(.idle):after{bottom:6px;height:2px}.mrow:has(.on){margin-top:10px}}</style>
 </head>
 <body>
-<div id="app"></div>
+<input type="file" hidden id="track" accept="audio/*"><input type="file" hidden id="effect" accept="audio/*"><div hidden id="audioNote" role="status"></div><dialog id="sounds"><h2>声音设置</h2><button id="testVoice">试听中文报牌</button><p>选择本机的音频，当前页面内有效。</p><button id="pickMusic">选择背景音乐</button> <button id="pickEffect">选择出牌音效</button><label>音乐音量<input type="range" min="0" max="100" value="23" id="volume"></label><form method="dialog"><button>完成</button></form></dialog><div id="app"></div>
 <dialog id="res"></dialog>
 <dialog id="rules"></dialog>
 <script>
@@ -463,6 +498,7 @@ const MJ=(()=>{
     if(o.a==='hu')win(S,p,null,null,false);
     else if(o.a==='discard'){
       take(h,[o.k]);S.rivers[p].push(o.k);S.threw[p]++;S.drawn=null;S.ctx={kongs:0};S.last={from:p,t:o.k};
+      say(S,p,(['东风','南风','西风','北风','红中','发财','白板','飞'][o.k-9]||NAMES[o.k]));S.ev.tile=o.k;
       if(!openClaims(S,p,o.k,false))draw(S,(p+1)%3,false,0);
     }else if(o.a==='ckong'){
       take(h,[o.k,o.k,o.k,o.k]);S.melds[p].push({t:'kong',k:o.k,tiles:[o.k,o.k,o.k,o.k],conc:true});S.calls++;
@@ -554,7 +590,7 @@ const $=s=>document.querySelector(s);
 /* ===== 房间与联机 =====
  房主的浏览器负责发牌和判定，其他人只收到自己看得见的牌 */
 const PREFIX='mymj3p-',store=sessionStorage;
-const N={role:null,code:'',peer:null,conn:null,seats:[],S:null,cfg:{min:5,chi:true,fly:true},view:null,msg:'',sel:null,deadline:0,muted:false};
+const N={role:null,code:'',peer:null,conn:null,seats:[],S:null,cfg:{min:5,chi:true,fly:true},view:null,msg:'',sel:null,deadline:0,muted:localStorage.mjMute==='1'};
 const token=store.tok||(store.tok=Array.from(crypto.getRandomValues(new Uint32Array(4)),x=>x.toString(36)).join('-'));
 let botT,claimT,claimStep=-1,lastEv=0,seenStep=-1;
 
@@ -661,7 +697,53 @@ function send(x){
 function leave(){if(!confirm(N.role==='host'?'离开后房间会关闭，确定吗？':'确定离开房间吗？'))return;delete store.host;delete store.guest;location.hash='';location.reload()}
 
 /* ===== 界面 ===== */
-function speak(t){if(N.muted||!window.speechSynthesis)return;const u=new SpeechSynthesisUtterance(t);u.lang='zh-CN';u.rate=1.2;speechSynthesis.speak(u)}
+const bgm=new Audio(),clack=new Audio();
+bgm.loop=true;bgm.volume=.23;clack.volume=.66;
+let quietTimer,duckCount=0;
+function level(){bgm.volume=duckCount ? normalVolume*.24 : normalVolume}
+function statusNote(s){
+ const n=document.getElementById('audioNote');n.textContent=s;n.hidden=false;
+ clearTimeout(quietTimer);quietTimer=setTimeout(()=>n.hidden=true,4000)
+}
+function audioUI(){
+ const a=$('#music'),b=$('#mu');
+ if(a)a.textContent=!bgm.src?'选音乐':bgm.paused?'播放音乐':'暂停音乐';
+ if(b)b.textContent=N.muted?'报牌关':'报牌开'
+}
+function playMusic(){bgm.play().then(audioUI).catch(()=>statusNote('音乐播放失败，请换一个 MP3 或 WAV 文件'))}
+function pickTrack(el,player){
+ const f=el.files[0];if(!f)return;
+ if(player.src)URL.revokeObjectURL(player.src);
+ player.src=URL.createObjectURL(f);el.value='';
+ if(player===bgm)playMusic();else{player.load();statusNote('已设置出牌音效')}
+}
+$('#track').onchange=e=>pickTrack(e.target,bgm);
+$('#effect').onchange=e=>pickTrack(e.target,clack);
+function soundControls(){
+ $('#music').onclick=()=>{if(!bgm.src)$('#track').click();else if(bgm.paused)playMusic();else{bgm.pause();audioUI()}};
+ $('#audioSetup').onclick=()=>$('#sounds').showModal();
+ $('#mu').onclick=()=>{N.muted=!N.muted;localStorage.mjMute=N.muted?'1':'0';audioUI();
+ if(N.muted){window.speechSynthesis?.cancel();duckCount=0;level()}else speak('报牌开启')};
+ audioUI()
+}
+function speak(t){
+ if(N.muted)return;
+ if(!window.speechSynthesis){statusNote('当前浏览器不支持语音，请使用 Edge 或 Chrome');return}
+ const u=new SpeechSynthesisUtterance(t);u.lang='zh-CN';u.rate=1.2;
+ const voices=speechSynthesis.getVoices(),cn=voices.find(v=>/^zh[-_]CN/i.test(v.lang)&&v.localService)||voices.find(v=>/^zh[-_]CN/i.test(v.lang))||voices.find(v=>/^zh[-_](TW|SG)/i.test(v.lang));
+ if(cn){u.voice=cn;u.lang=cn.lang}
+ let active=false,timer;
+ u.onstart=()=>{active=true;duckCount++;level();timer=setTimeout(done,4000)};
+ function done(){clearTimeout(timer);if(active){active=false;duckCount=Math.max(0,duckCount-1);level()}}
+ u.onend=done;u.onerror=e=>{done();if(!['canceled','interrupted'].includes(e.error))statusNote('无法报牌，请检查设备是否有中文语音包')};
+ speechSynthesis.resume();speechSynthesis.speak(u)
+}
+window.speechSynthesis?.getVoices();
+$('#testVoice').onclick=()=>{N.muted=false;localStorage.mjMute='0';audioUI();speak('三筒')};
+$('#pickMusic').onclick=()=>$('#track').click();
+$('#pickEffect').onclick=()=>$('#effect').click();
+$('#volume').oninput=e=>{normalVolume=Number(e.target.value)/100;level()};
+let normalVolume=.23;
 function render(){
   const v=N.view;
   if(!v)return home();
@@ -740,8 +822,21 @@ function portrait(i){
 const ornament=`<div class="inlay" aria-hidden="true">${[0,1,2,3].map(i=>`<svg viewBox="0 0 160 160" style="transform:scale(${i%2?-1:1},${i>1?-1:1})"><g fill="none" stroke="#ead391" stroke-width="1.8"><path d="M8 154V46H26V26H46V8H154M14 106V54H34V34H54V14H106M8 37V8H37V19H19V37Z"/><path d="M46 46Q90 30 113 45Q82 41 65 56Q41 82 45 113Q30 90 46 46Z" fill="#e5c47b" stroke="none"/><path d="M63 63Q93 49 109 65Q80 63 72 74Q63 80 65 109Q49 93 63 63Z"/></g></svg>`).join('')}</div>
 <svg class="lotus" viewBox="-250 -250 500 500" aria-hidden="true" fill="none" stroke="currentColor">
 ${Array.from({length:24},(_,i)=>`<g transform="rotate(${15*i})"><path d="M0 -65Q-49 -122 0 -199Q49 -122 0 -65ZM0 -98Q-29 -131 0 -180Q29 -131 0 -98Z"/><path d="M0 -198l5 -9 -5 -10 -5 10Z" fill="currentColor"/><path d="M-5 -224H5M0 -230V-237"/></g>`).join('')}
-<circle r="220"/><circle r="225"/><circle r="241"/><circle r="123"/><circle r="128" stroke-dasharray="2 6" stroke-width="4"/></svg>`;function plate(v,p){const g=v.g,q=v.players[p],on=g.phase==='turn'&&g.turn===p;
-  return`<div class="plate ${on?'on':''}">${portrait((p-v.me+3)%3)}<span class="wind">${WIND[(p-g.dealer+3)%3]}</span><span class="nm">${esc(q.bot?q.name.replace('（电脑）',''):q.name)}${q.on?'':'<small>断线</small>'}${p===g.dealer?'<small>庄</small>':''}</span><span class="sc">${g.scores[p]}</span></div>`}
+<circle r="220"/><circle r="225"/><circle r="241"/><circle r="123"/><circle r="128" stroke-dasharray="2 6" stroke-width="4"/></svg>`;function turnCue(v){
+ const g=v.g;
+ if(N.lost)return {kind:'wait',label:'正在重连'};
+ if(g.phase==='over')return {kind:'wait',label:'本局结束'};
+ if(g.phase==='claim')return g.opts.length?{p:v.me,kind:'react',label:'请你选择',badge:'待选择'}:{kind:'wait',label:'等待回应'};
+ if(g.turn===v.me)return {p:v.me,kind:'self',label:'轮到你出牌',badge:'轮到你',arrow:'↓'};
+ const q=v.players[g.turn];
+ return {p:g.turn,kind:'other',label:'出牌',name:q.bot?q.name.replace('（电脑）',''):q.name,arrow:g.turn===(v.me+1)%3?'↗':'↖',badge:'出牌中'}
+}
+function turnLine(v){
+ const c=turnCue(v);
+ return '<div class="turnLine '+c.kind+'" role="status" aria-live="polite">'+(c.arrow?'<span class="dir" aria-hidden="true">'+c.arrow+'</span>':'')+(c.name?'<span class="who">'+esc(c.name)+'</span>':'')+'<span>'+c.label+'</span></div>'
+}
+function plate(v,p){const g=v.g,q=v.players[p],cue=turnCue(v),on=cue.p===p;
+  return`<div class="plate ${on?'on '+cue.kind:''}">${on?'<span class="turnBadge">'+cue.badge+'</span>':''}${portrait((p-v.me+3)%3)}<span class="wind">${WIND[(p-g.dealer+3)%3]}</span><span class="nm">${esc(q.bot?q.name.replace('（电脑）',''):q.name)}${q.on?'':'<small>断线</small>'}${p===g.dealer?'<small>庄</small>':''}</span><span class="sc">${g.scores[p]}</span></div>`}
 function opp(v,p){const g=v.g,h=g.hands[p];
   return`<section class="opp">${plate(v,p)}<div class="tiles">${typeof h==='number'?tile(-1,'xs').repeat(h):h.slice().sort((a,b)=>a-b).map(t=>tile(t,'xs')).join('')}</div>
   <div class="tiles">${g.melds[p].map(m=>meld(m,'s')).join('')}</div><div class="tiles">${g.flowers[p].map(t=>tile(t,'s')).join('')}</div></section>`}
@@ -752,6 +847,39 @@ function waits(v,hand){
   const g=v.g,me=v.me,out=[];
   for(let k=0;k<16;k++){const e=MJ.evaluate(hand.concat(k),g.melds[me],g.flowers[me],{seat:(me-g.dealer+3)%3,self:false});if(e)out.push([k,e.fan])}
   return out;
+}
+let dealtRound='';
+function openingDeal(v){
+ const g=v.g,key=v.code+'-'+g.round;
+ if(dealtRound===key)return;
+ dealtRound=key;
+ if(g.phase!=='turn'||g.ev||g.rivers.some(r=>r.length)||g.melds.some(m=>m.length)||matchMedia('(prefers-reduced-motion: reduce)').matches||!Element.prototype.animate)return;
+ const table=$('.table'),hub=table.querySelector('.hub').getBoundingClientRect();
+ const groups=[table.querySelector('.hand'),...table.querySelectorAll('.opp .plate + .tiles')];
+ const originX=hub.left+hub.width/2,originY=hub.top+hub.height/2;
+ const pending=[];
+ groups.forEach((row,k)=>{
+  Array.from(row.children).forEach((tile,i)=>{
+   const box=tile.getBoundingClientRect(),dx=originX-box.left-box.width/2,dy=originY-box.top-box.height/2;
+   const wait=i*31+[0,10,20][k];
+   pending.push([tile,dx,dy,wait,k])
+  })
+ });
+ table.querySelectorAll('.myFlowers .tile,.opp .tiles:last-child .tile').forEach((tile,i)=>{
+  tile.animate([{opacity:0,transform:'translateY(-12px) scale(.8)'},{opacity:1,transform:'none'}],{duration:145,delay:420+Math.min(i,10)*9,fill:'backwards',easing:'ease-out'})
+ });
+ for(const [tile,dx,dy,delay,k] of pending){
+  tile.animate([
+   {transform:'translate('+dx+'px,'+dy+'px) rotate('+(k===1?-15:15)+'deg) scale(.34)',opacity:0},
+   {opacity:1,offset:.23},
+   {transform:'translate(0,-3px) scale(1.025)',offset:.86,opacity:1},
+   {transform:'none',opacity:1}
+  ],{duration:218,delay,fill:'backwards',easing:'cubic-bezier(.2,.64,.34,1)'})
+ }
+ table.querySelector('.acts').animate([{opacity:0},{opacity:1}],{duration:100,delay:535,fill:'backwards'});
+ const mine=table.querySelector('.mine');
+ mine.inert=true;
+ setTimeout(()=>{mine.inert=false},645);
 }
 function table(v){
   const g=v.g,me=v.me,R=(me+1)%3,L=(me+2)%3;
@@ -764,16 +892,16 @@ function table(v){
   let hint='',w=null;
   if(canD&&N.sel!==null){const r=hand.slice();r.splice(N.sel,1);w=waits(v,r)}
   else if(!canD&&g.phase!=='over')w=waits(v,hand);
-  if(w&&w.length)hint=`听 ${w.map(([k,f])=>tile(k,'xs')+`<span>${f} 番${f<v.cfg.min?'，不够':''}</span>`).join('')}`;
+  if(w&&w.length)hint=`听 ${w.map(([k,f])=>`<span class="fanItem">${tile(k,'xs')}<b>${f} 番</b>${f<v.cfg.min?'<small>不够</small>':''}</span>`).join('')}`;
   else if(N.lost)hint='和房主断线了，正在重连…';
   else if(canD)hint=N.sel===null?'轮到你：点一张牌选中，再点一次打出':'再点一次打出';
   else if(g.waiting&&!acts.length)hint='等其他人决定…';
   else if(g.phase==='turn')hint=`等 ${esc(v.players[g.turn].name)} 出牌`;
   const fresh=g.ev&&g.ev.n>lastEv;
-  $('#app').innerHTML=`<div class="table">${ornament}<header class="bar"><span>房间 <b>${esc(v.code)}</b></span><span>第 <b>${g.round}</b> 局</span><span><b>${v.cfg.min}</b> 番起胡</span><span class="sp"></span>
-   <button class="plain" id="mu">${N.muted?'开声音':'关声音'}</button><button class="plain" id="rl">规则</button><button class="plain" id="lv">离开</button></header>
-   ${opp(v,L)}<div class="mid">${river(v,L)}<div class="hub"><strong>${g.wall}</strong>剩余牌<div class="call">${g.ev?esc(v.players[g.ev.p].name)+' '+g.ev.text:''}</div></div>${river(v,R)}${river(v,me,true)}</div>${opp(v,R)}
-   <section class="mine"><div class="mrow">${plate(v,me)}<div class="tiles">${g.melds[me].map(m=>meld(m,'m')).join('')}</div><div class="tiles">${g.flowers[me].map(t=>tile(t,'s')).join('')}</div></div>
+  $('#app').innerHTML=`<div class="table">${ornament}<header class="bar"><span>房间 <b>${esc(v.code)}</b></span><span>第 <b>${g.round}</b> 局</span><span class="minFan"><b>${v.cfg.min}</b> 番起胡</span><span class="sp"></span>
+   <button class="plain" id="music">选音乐</button><button class="plain" id="mu">报牌开</button><button class="plain" id="audioSetup">声音设置</button><button class="plain" id="rl">规则</button><button class="plain" id="lv">离开</button></header>
+   ${opp(v,L)}<div class="mid">${river(v,L)}<div class="hub">${turnLine(v)}<strong>${g.wall}</strong>剩余牌<div class="call">${g.ev?esc(v.players[g.ev.p].name.replace('（电脑）','').slice(0,5))+' '+g.ev.text:''}</div></div>${river(v,R)}${river(v,me,true)}</div>${opp(v,R)}
+   <section class="mine"><div class="mrow">${plate(v,me)}<div class="tiles">${g.melds[me].map(m=>meld(m,'m')).join('')}</div><div class="tiles myFlowers">${g.flowers[me].map(t=>tile(t,'s')).join('')}</div></div>
    <div class="acts">${acts.map((o,i)=>`<button data-o="${i}" class="${o.a==='hu'?'hu':o.a==='pass'?'':'main'}">${lab[o.a]}${o.a==='pass'?'<span id="cd"></span>':''}${o.fan?` ${o.fan} 番`:''}${(o.use||(o.k!==undefined?[o.k]:[])).map(t=>tile(t,'xs')).join('')}</button>`).join('')}
    ${hint?`<span class="hint">${hint}</span>`:''}</div>
    <div class="hand ${canD?'':'idle'}">${hand.map((t,i)=>tile(t,(N.sel===i?'sel ':'')+(i===drew?'new':''),`data-i="${i}"`,'button')).join('')}</div></section></div>`;
@@ -781,11 +909,11 @@ function table(v){
   if(canD)document.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{const i=+b.dataset.i,k=hand[i];
     if(!g.opts.some(o=>o.a==='discard'&&o.k===k))return;
     if(N.sel===i)send({a:'discard',k});else{N.sel=i;table(v)}});
-  $('#mu').onclick=()=>{N.muted=!N.muted;table(v)};$('#rl').onclick=rules;$('#lv').onclick=leave;
+  openingDeal(v);soundControls();$('#rl').onclick=rules;$('#lv').onclick=leave;
   document.querySelectorAll(".river").forEach(r=>r.scrollTop=r.scrollHeight);
   document.querySelector(".hub").append(document.querySelector(".lotus"));tick();
   document.title=(canD||acts.length)?'轮到你了 · 三人麻将':'三人麻将';
-  if(fresh){lastEv=g.ev.n;speak(g.ev.text)}
+  if(fresh){lastEv=g.ev.n;if(g.ev.tile!=null&&clack.src){clack.currentTime=0;clack.play().catch(()=>statusNote('音效无法播放'))}speak(g.ev.text)}
   const d=$('#res');
   if(g.phase==='over'){if(!d.open){result(v);d.showModal()}}else if(d.open)d.close();
 }
@@ -796,7 +924,7 @@ function result(v){
   let top='<h2>流局</h2><div>牌摸完了，没有人胡。庄家不变。</div>';
   if(r.type==='hu'){
     const h=g.hands[r.winner].slice();h.splice(h.lastIndexOf(r.tile),1);h.sort((a,b)=>a-b);
-    top=`<h2>${nm(r.winner)} ${r.from===null?'自摸':'胡'}，${r.fan} 番</h2><div>${r.from===null?'两家各付双倍':nm(r.from)+' 放铳，付双倍'}${r.bao!==null?`。${nm(r.bao)} 包牌，一人全付`:''}</div>
+    top=`<h2>${nm(r.winner)} ${r.from===null?'自摸':'胡'}　<span class="totalFan">${r.fan} 番</span></h2><div>${r.from===null?'两家各付双倍':nm(r.from)+' 放铳，付双倍'}${r.bao!==null?`。${nm(r.bao)} 包牌，一人全付`:''}</div>
     <div class="tiles">${g.melds[r.winner].map(m=>meld(m,'m')).join('')}${h.map(t=>tile(t,'m')).join('')}<span style="width:12px"></span>${tile(r.tile,'m last')}</div>
     <div class="tiles">${g.flowers[r.winner].map(t=>tile(t,'s')).join('')}</div>
     <table>${r.items.map(x=>`<tr><td>${x[0]}</td><td>${x[1]} 番</td></tr>`).join('')}${r.raw>10?`<tr><td>合计 ${r.raw} 番，封顶</td><td>10 番</td></tr>`:''}</table>`;
